@@ -38,7 +38,7 @@ button { font: inherit; cursor: pointer; }
 a { color: var(--primary); }
 
 header.top {
-  position: sticky; top: 0; z-index: 30;
+  position: sticky; top: var(--site-home-h); z-index: 30;
   background: rgba(243, 239, 230, .92);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
@@ -51,7 +51,7 @@ header.top {
 .brand span { color: var(--primary); }
 .pbar { flex: 1; height: 6px; border-radius: 99px; background: var(--border); overflow: hidden; max-width: 260px; }
 .pbar > i { display: block; height: 100%; width: 0; background: var(--primary); border-radius: 99px; transition: width .3s ease; }
-.pct { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.pct { margin-left: auto; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
 .home-link { margin-left: auto; font-size: 13px; color: var(--muted); text-decoration: none; }
 .home-link:hover { color: var(--primary); }
 
@@ -60,7 +60,7 @@ header.top {
   display: grid; grid-template-columns: 230px 1fr; gap: 22px; align-items: start;
 }
 nav.side {
-  position: sticky; top: 76px;
+  position: sticky; top: calc(var(--site-home-h) + 64px);
   background: var(--surface); border: 1px solid var(--border);
   border-radius: 14px; padding: 8px;
   max-height: calc(100vh - 100px); overflow: auto;
@@ -187,18 +187,65 @@ li { margin: 5px 0; }
   .card { padding: 20px 16px; border-radius: 14px; }
   .pbar { display: none; }
 }
+:root { --site-home-h: calc(2.55rem + env(safe-area-inset-top)); }
+
+.site-home {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  height: calc(2.55rem + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 1rem 0;
+  background: #07060b;
+  color: #f3e4c2;
+  text-decoration: none;
+  font-family: "Palatino Linotype", Palatino, "Iowan Old Style", "Songti SC", "Noto Serif SC", serif;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  border-bottom: 1px solid rgba(224, 196, 138, 0.5);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+.site-home:hover,
+.site-home:focus-visible { color: #fff6e4; }
+.site-home:focus-visible { outline: 2px solid #e0c48a; outline-offset: -2px; }
+.site-home-name { font-size: 0.98rem; }
+.site-home-back {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.16em;
+  color: #e0c48a;
+}
+
+.extras {
+  max-width: 1080px; margin: 0 auto; padding: 12px 18px 0;
+  display: flex; flex-wrap: wrap; gap: 8px;
+}
+.extras a {
+  display: inline-flex; align-items: center; max-width: 100%; min-height: 36px;
+  padding: 4px 12px; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--surface); color: var(--fg); text-decoration: none; font-size: 13.5px;
+}
+.extras a:hover { border-color: var(--primary); color: var(--primary); }
 </style>
 </head>
 <body>
 
+<a class="site-home" href="https://heustokenas.cn/"><span class="site-home-name">HeusTokenas</span><span class="site-home-back">首页</span></a>
 <header class="top">
   <div class="top-inner">
     <div class="brand"><span>提示词</span>课</div>
     <div class="pbar"><i id="pbar"></i></div>
     <div class="pct" id="pct">0 / 8 课</div>
-    <a class="home-link" href="https://heustokenas.cn/">← 首页</a>
   </div>
 </header>
+<nav class="extras" aria-label="实战课">
+  <a href="atoms.html">宇宙借给我们的原子</a>
+  <a href="visual.html">图片与视频实战</a>
+</nav>
 
 <div class="wrap">
   <nav class="side" id="side"></nav>
@@ -430,6 +477,17 @@ function renderSide() {
     b.appendChild(t);
     b.onclick = () => { state.lesson = i; save(); render(); };
     side.appendChild(b);
+  });
+  const extraLabel = document.createElement("div");
+  extraLabel.className = "stage";
+  extraLabel.textContent = "实战";
+  side.appendChild(extraLabel);
+  [["atoms.html", "宇宙借给我们的原子"], ["visual.html", "图片与视频实战"]].forEach(([href, text]) => {
+    const link = document.createElement("a");
+    link.className = "nav-item";
+    link.href = href;
+    link.textContent = text;
+    side.appendChild(link);
   });
   const totalQ = LESSONS.reduce((s, L) => s + L.quiz.length, 0);
   const doneQ = LESSONS.reduce((s, L, i) => {
